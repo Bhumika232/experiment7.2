@@ -1,0 +1,68 @@
+const { createStore } = require('redux');
+
+// ---------------------------
+// ACTION TYPES
+// ---------------------------
+const ADD_ITEM = 'ADD_ITEM';
+const REMOVE_ITEM = 'REMOVE_ITEM';
+
+// ---------------------------
+// ACTION CREATORS
+// ---------------------------
+function addItem(product) {
+  return { type: ADD_ITEM, payload: product };
+}
+
+function removeItem(id) {
+  return { type: REMOVE_ITEM, payload: id };
+}
+
+// ---------------------------
+// INITIAL STATE
+// ---------------------------
+const initialState = {
+  cart: [],
+  total: 0,
+};
+
+// ---------------------------
+// REDUCER FUNCTION
+// ---------------------------
+function cartReducer(state = initialState, action) {
+  switch (action.type) {
+    case ADD_ITEM:
+      return {
+        ...state,
+        cart: [...state.cart, action.payload],
+        total: state.total + action.payload.price,
+      };
+
+    case REMOVE_ITEM:
+      const updatedCart = state.cart.filter(item => item.id !== action.payload);
+      const removedItem = state.cart.find(item => item.id === action.payload);
+      const newTotal = removedItem
+        ? state.total - removedItem.price
+        : state.total;
+      return { ...state, cart: updatedCart, total: newTotal };
+
+    default:
+      return state;
+  }
+}
+
+// ---------------------------
+// CREATE STORE
+// ---------------------------
+const store = createStore(cartReducer);
+
+// ---------------------------
+// SUBSCRIBE TO CHANGES
+// ---------------------------
+store.subscribe(() => console.log('Updated State:', store.getState()));
+
+// ---------------------------
+// DISPATCH SOME ACTIONS
+// ---------------------------
+store.dispatch(addItem({ id: 1, name: 'T-Shirt', price: 500 }));
+store.dispatch(addItem({ id: 2, name: 'Jeans', price: 1200 }));
+store.dispatch(removeItem(1));
